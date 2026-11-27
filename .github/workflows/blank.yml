@@ -1,5 +1,5 @@
 
-name: NOVA VECTOR Android Build
+name: NOVA VECTOR - Android APK Build
 
 on:
   push:
@@ -33,7 +33,29 @@ jobs:
         with:
           packages: platform-tools platforms;android-35 build-tools;35.0.0
 
-      - name: Configure Gradle
+      - name: Create Android project structure
+        shell: bash
+        run: |
+          mkdir -p app/src/main/java/com/nova/vector
+
+          if [ -f AndroidManifest.xml ]; then
+            mv AndroidManifest.xml app/src/main/AndroidManifest.xml
+          fi
+
+          if [ -f MainActivity.java ]; then
+            PACKAGE=$(grep -m1 '^package ' MainActivity.java | sed 's/package //;s/;//' | tr -d ' ')
+            if [ -z "$PACKAGE" ]; then
+              PACKAGE="com.nova.vector"
+            fi
+
+            PACKAGE_PATH=$(echo "$PACKAGE" | tr '.' '/')
+            mkdir -p "app/src/main/java/$PACKAGE_PATH"
+            mv MainActivity.java "app/src/main/java/$PACKAGE_PATH/MainActivity.java"
+
+            sed -i "s/android:name=\"\\.MainActivity\"/android:name=\"$PACKAGE.MainActivity\"/g" app/src/main/AndroidManifest.xml
+          fi
+
+      - name: Configure project settings
         shell: bash
         run: |
           cat > settings.gradle <<'EOF'
@@ -63,14 +85,46 @@ jobs:
           }
           EOF
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
 
-      - name: Upload APK
+          android {
+              namespace 'com.nova.vector'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'com.nova.vector'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0.0'
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
+      - name: Verify Android project
+        run: |
+          echo "Checking Android project..."
+          test -f app/build.gradle
+          test -f app/src/main/AndroidManifest.xml
+          find app/src/main -type f
+          gradle projects
+
+      - name: Build NOVA VECTOR APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload NOVA VECTOR APK
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-VECTOR-APK
+          name: NOVA-VECTOR-DEBUG-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
           
