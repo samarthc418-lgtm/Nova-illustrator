@@ -84,7 +84,8 @@ public class MainActivity extends Activity {
     class EditorView extends View {
         enum Tool { SELECT, RECT, ELLIPSE, LINE, PENCIL }
         class Obj { int type,color; float x,y,w,h; String text; ArrayList<float[]> points=new ArrayList<>(); boolean visible=true; int layer; }
-        ArrayList<Obj> objects=new ArrayList<>(), undo=new ArrayList<>(), redo=new ArrayList<>();
+        ArrayList<Obj> objects=new ArrayList<>(),ArrayList<ArrayList<Obj>> undo = new ArrayList<>();
+ArrayList<ArrayList<Obj>> redo = new ArrayList<>();
         Tool tool=Tool.SELECT; int color=Color.rgb(86,150,255), selected=-1, layers=1; float sx,sy,lx,ly; Obj drawing;
         android.graphics.Paint paint=new android.graphics.Paint(3);
         EditorView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
