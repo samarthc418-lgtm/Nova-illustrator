@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+def hasReleaseSigning = System.getenv('ANDROID_KEYSTORE_FILE') != null &&
+        System.getenv('ANDROID_KEYSTORE_PASSWORD') != null &&
+        System.getenv('ANDROID_KEY_ALIAS') != null &&
+        System.getenv('ANDROID_KEY_PASSWORD') != null
+android {
+    namespace 'com.nova.vector'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.nova.vector'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv('ANDROID_KEYSTORE_FILE'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.release
+                minifyEnabled false
+            }
+        }
+    }
+}
