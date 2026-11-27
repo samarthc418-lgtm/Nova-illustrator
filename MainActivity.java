@@ -84,8 +84,8 @@ public class MainActivity extends Activity {
     class EditorView extends View {
         enum Tool { SELECT, RECT, ELLIPSE, LINE, PENCIL }
         class Obj { int type,color; float x,y,w,h; String text; ArrayList<float[]> points=new ArrayList<>(); boolean visible=true; int layer; }
-        ArrayList<Obj> objects=new ArrayList<>(),ArrayList<ArrayList<Obj>> undo = new ArrayList<>();
-ArrayList<ArrayList<Obj>> redo = new ArrayList<>();
+        ArrayList<Obj> objects=new ArrayList<>();
+        ArrayList<ArrayList<Obj>> undo=new ArrayList<>(), redo=new ArrayList<>();
         Tool tool=Tool.SELECT; int color=Color.rgb(86,150,255), selected=-1, layers=1; float sx,sy,lx,ly; Obj drawing;
         android.graphics.Paint paint=new android.graphics.Paint(3);
         EditorView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
@@ -118,4 +118,5 @@ ArrayList<ArrayList<Obj>> redo = new ArrayList<>();
         Bitmap renderBitmap(int w,int h){Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);float scale=Math.min((w-52f)/Math.max(1,getWidth()-52),(h-52f)/Math.max(1,getHeight()-52));c.save();c.scale(scale,scale);draw(c);c.restore();return b;}
         String serialize(){StringBuilder s=new StringBuilder("{\"app\":\"NOVA VECTOR\",\"publisher\":\"Samarth Chougule\",\"objects\":[");for(int i=0;i<objects.size();i++){Obj o=objects.get(i);if(i>0)s.append(',');s.append("{\"type\":").append(o.type).append(",\"x\":").append(o.x).append(",\"y\":").append(o.y).append(",\"w\":").append(o.w).append(",\"h\":").append(o.h).append(",\"color\":").append(o.color).append("}");}return s.append("]}").toString();}
     }
-}
+                                                    }
+            
